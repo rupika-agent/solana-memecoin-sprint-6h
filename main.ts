@@ -13,9 +13,11 @@
 //  * The first buy is small (0.08 SOL). Later batches add 0.15 SOL only
 //    while the price is at or above the last buy and net inflow continues,
 //    up to 0.60 SOL per coin. False starts cost little; runners get size.
-//  * A position is sold whole on the first of: -12% stop loss vs cost,
-//    +20% take profit, a trailing stop (arms at +8%, exits on an 18% fall
-//    from the peak value), or a 1200-slot time limit (waived while up 10%+).
+//  * A position is sold whole on the first of: -15% stop loss vs cost,
+//    a trailing stop (arms at +5%, exits on a 25% fall from the peak
+//    value), or a 1500-slot time limit (waived while up 10%+). There is no
+//    fixed take-profit: memecoin winners are fat-tailed, so the trailing
+//    stop lets them run instead of capping them at +20%.
 //  * Guardrail pacing: the run must end with round trips of >= 0.01 SOL
 //    on at least 20 distinct coins and max drawdown <= 50%. When the bot's
 //    own fills or coins lag a pace set in block time, it opens tiny
@@ -38,9 +40,9 @@ const BPS = 10_000;
 
 // ---- entry (momentum window) ----
 const WINDOW = 40; // slots of tape looked at for the entry signal
-const MIN_NET_SOL = 0.8; // net buy SOL (buys minus sells) over the window
+const MIN_NET_SOL = 1.0; // net buy SOL (buys minus sells) over the window
 const MIN_BUYS = 3; // buy trades in the window
-const MIN_BUYERS = 4; // distinct buying wallets in the window
+const MIN_BUYERS = 5; // distinct buying wallets in the window
 const MIN_UP = 0.04; // price now vs window start, at least +4%
 const MAX_UP = 0.8; // ...and at most +80% (already ran too far)
 const NEAR_HIGH = 0.95; // price now at least 95% of the window high
@@ -49,20 +51,20 @@ const MIN_RQ_SOL = 2; // real SOL reserve bounds at entry
 const MAX_RQ_SOL = 80;
 
 // ---- sizing ----
-const INITIAL_SOL = 0.08; // first buy of a position
-const ADD_SOL = 0.15; // each pyramid add
-const MAX_POS_SOL = 0.6; // most SOL into one coin in total
+const INITIAL_SOL = 0.05; // first buy of a position
+const ADD_SOL = 0.2; // each pyramid add
+const MAX_POS_SOL = 1.0; // most SOL into one coin in total
 const MIN_BUY_SOL = 0.01; // smallest buy worth paying the tx fee for
 const MAX_MAIN = 5; // most momentum positions open at once
-const MAX_EXPOSURE_SOL = 6; // most SOL at cost across all positions
+const MAX_EXPOSURE_SOL = 7; // most SOL at cost across all positions
 const BUY_SLIP_BPS = 1500; // buys; sells always go out at 10000
 
 // ---- exits ----
-const STOP_LOSS = 0.12; // sell when value < cost * (1 - 0.12)
-const TAKE_PROFIT = 0.2; // sell when value > cost * (1 + 0.20)
-const TRAIL_ARM = 0.08; // trailing stop arms once value >= cost * 1.08
-const TRAIL = 0.18; // ...then exits on an 18% fall from peak value
-const MAX_HOLD = 1200; // slots; waived while the position is up 10%+
+const STOP_LOSS = 0.15; // sell when value < cost * (1 - 0.15)
+const TAKE_PROFIT = 10; // effectively off: let winners run under the trailing stop
+const TRAIL_ARM = 0.05; // trailing stop arms once value >= cost * 1.05
+const TRAIL = 0.25; // ...then exits on a 25% fall from peak value
+const MAX_HOLD = 1500; // slots; waived while the position is up 10%+
 const HOLD_IF_UP = 0.1;
 const COOLDOWN = 150; // slots to wait after an exit before re-entering
 const MAX_ENTRIES = 2; // most entries per curve over the run
